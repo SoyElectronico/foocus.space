@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "_site"
+
+# Sprachweiterleitung der Startseite — serverseitig, bevor HTML geladen wird.
+# 302 (temporaer) ist hier richtig: das Ziel haengt vom Besucher ab, es gibt
+# keine dauerhaft "richtige" Zieladresse.
+# force = true, damit die Regel Vorrang vor der ausgelieferten /index.html hat.
+# Die /index.html bleibt als Fallback bestehen, falls die Regel nicht greift.
+
+[[redirects]]
+  from = "/"
+  to = "/de/"
+  status = 302
+  force = true
+  conditions = {Language = ["de"]}
+
+[[redirects]]
+  from = "/"
+  to = "/en/"
+  status = 302
+  force = true

@@ -5,6 +5,7 @@
   --light-gray: #fafafa;
   --border: #f0f0f0;
   --white: #ffffff;
+  --baby-blue: #B9E2F5;
 }
 
 /* Preloader Hidden State (Prevention) */
@@ -20,12 +21,31 @@
 
 html {
   /* scroll-behavior: smooth removed to allow GSAP full control */
+  /* Some mobile Safari versions compute the scrollable width from <html>,
+     not <body> — without this, body's own overflow-x:hidden isn't enough
+     and elements bleeding past the viewport (e.g. the oversized floating
+     word cloud) make the page horizontally scrollable on iPhone. */
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--primary) url('/assets/images/Website_Blur.png') no-repeat center center;
+  background-size: cover;
+  z-index: -1;
+  pointer-events: none;
 }
 
 body {
   font-family: 'Inter', -apple-system, sans-serif;
   color: var(--dark);
-  background: var(--primary); /* Matches the hero so no gap shows when hero drifts up */
+  background: transparent;
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -54,11 +74,21 @@ img {
   margin: 0 auto;
 }
 
-.text-center { text-align: center; }
-.text-primary { color: var(--primary); }
+.text-center {
+  text-align: center;
+}
 
-.opacity-0 { opacity: 0; }
-.opacity-100 { opacity: 1; }
+.text-primary {
+  color: var(--primary);
+}
+
+.opacity-0 {
+  opacity: 0;
+}
+
+.opacity-100 {
+  opacity: 1;
+}
 
 section {
   min-height: 100vh;
@@ -72,8 +102,15 @@ footer {
   /* padding kept default */
 }
 
-.bg-white { background: var(--white); }
-.bg-light { background: var(--primary); } /* Override: body is orange so hexagon valleys show correct color */
+.bg-white {
+  background: var(--white);
+}
+
+.bg-light {
+  background: var(--primary);
+}
+
+/* Override: body is orange so hexagon valleys show correct color */
 
 /* Typography */
 h1 {
@@ -154,11 +191,12 @@ header.main-header {
   width: 90%;
   max-width: 1200px;
   background: var(--white);
-  border: 4px solid var(--dark);
+  border: 2px solid var(--dark);
   border-radius: 60px;
-  box-shadow: 4px 4px 0px 0px var(--dark);
+  box-shadow: 2px 2px 0px 0px var(--dark);
   z-index: 100;
-  padding: 15px 40px;
+  padding: 15px 0;
+  /* padding horizontal is 0, let nav-container handle the spacing */
   opacity: 0;
   pointer-events: none;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
@@ -175,6 +213,9 @@ header.main-header.header-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 95%;
+  max-width: 95%;
+  margin: 0 auto;
 }
 
 .logo {
@@ -187,8 +228,8 @@ header.main-header.header-visible {
 }
 
 .nav-hex-icon {
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
 }
 
 .nav-links {
@@ -198,7 +239,8 @@ header.main-header.header-visible {
 }
 
 .nav-links a.nav-item {
-  font-family: inherit; /* use same font but sketchy style via uppercase */
+  font-family: inherit;
+  /* use same font but sketchy style via uppercase */
   font-weight: 600;
   text-transform: uppercase;
   font-size: 0.9rem;
@@ -235,33 +277,75 @@ header.main-header.header-visible {
   transition: all 0.2s ease;
 }
 
+/* Mobile hamburger toggle — hidden on desktop, shown via media query below */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dark);
+  transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+.nav-toggle.active span:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.nav-toggle.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle.active span:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
 .btn-sketchy:hover {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--dark);
-  opacity: 1; /* override default a:hover */
+  opacity: 1;
+  /* override default a:hover */
 }
 
 /* Hero Section */
 .hero {
   text-align: center;
-  background: var(--primary);
+  background: transparent;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  position: fixed; /* Permanently fixed in the background */
+  position: fixed;
+  /* Permanently fixed in the background */
   top: 0;
   left: 0;
   width: 100%;
   height: 100vh;
   min-height: 600px;
-  z-index: 1; /* Stay behind the scrolling content */
+  z-index: 1;
+  /* Stay behind the scrolling content */
   display: flex;
   flex-direction: column;
   justify-content: center;
-  pointer-events: none; /* Let clicks pass through if needed, though z-index handles it */
-  overflow: hidden; /* Contain the blobs and doodles */
+  pointer-events: none;
+  /* Let clicks pass through if needed, though z-index handles it */
+  overflow: hidden;
+  /* Contain the blobs and doodles */
 }
 
 /* Dynamic Hero Background */
@@ -282,23 +366,54 @@ header.main-header.header-visible {
   height: 70vw;
   max-width: 600px;
   max-height: 600px;
-  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
-  filter: blur(60px); /* Reduced blur for performance */
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(60px);
+  /* Reduced blur for performance */
   border-radius: 50%;
   opacity: 0.3;
   pointer-events: none;
   will-change: transform;
 }
 
-.blob-1 { top: -10%; left: -10%; animation: float-blob 25s infinite alternate ease-in-out; }
-.blob-2 { bottom: -10%; right: -10%; animation: float-blob 35s infinite alternate-reverse ease-in-out; }
-.blob-3 { top: 30%; left: 40%; width: 35vw; height: 35vw; background: radial-gradient(circle, rgba(237, 111, 7, 0.6) 0%, rgba(237, 111, 7, 0) 70%); filter: blur(40px); opacity: 0.5; animation: float-blob 20s infinite alternate ease-in-out; }
+.blob-1 {
+  top: -10%;
+  left: -10%;
+  animation: float-blob 25s infinite alternate ease-in-out;
+}
+
+.blob-2 {
+  bottom: -10%;
+  right: -10%;
+  animation: float-blob 35s infinite alternate-reverse ease-in-out;
+}
+
+.blob-3 {
+  top: 30%;
+  left: 40%;
+  width: 35vw;
+  height: 35vw;
+  background: radial-gradient(circle, rgba(237, 111, 7, 0.6) 0%, rgba(237, 111, 7, 0) 70%);
+  filter: blur(40px);
+  opacity: 0.5;
+  animation: float-blob 20s infinite alternate ease-in-out;
+}
 
 @keyframes float-blob {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  33% { transform: translate3d(5%, 8%, 0) rotate(2deg) scale(1.05); }
-  66% { transform: translate3d(-3%, 10%, 0) rotate(-2deg) scale(0.95); }
-  100% { transform: translate3d(3%, -5%, 0) rotate(1deg) scale(1.02); }
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+
+  33% {
+    transform: translate3d(5%, 8%, 0) rotate(2deg) scale(1.05);
+  }
+
+  66% {
+    transform: translate3d(-3%, 10%, 0) rotate(-2deg) scale(0.95);
+  }
+
+  100% {
+    transform: translate3d(3%, -5%, 0) rotate(1deg) scale(1.02);
+  }
 }
 
 .noise-overlay {
@@ -308,7 +423,8 @@ header.main-header.header-visible {
   width: 100%;
   height: 100%;
   z-index: 10;
-  opacity: 0.08; /* Slightly more subtle opacity */
+  opacity: 0.08;
+  /* Slightly more subtle opacity */
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   /* Removed mix-blend-mode: overlay as it is extremely expensive on large areas */
@@ -327,15 +443,49 @@ header.main-header.header-visible {
 .hero-title {
   color: var(--dark);
   font-weight: 800;
-  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-size: clamp(1.5rem, 7vw, 6rem);
   text-transform: uppercase;
   letter-spacing: -0.05em;
   line-height: 1;
 }
 
-.hero-title span {
+.hero-title .highlight {
   color: var(--white);
   -webkit-text-stroke: 2px var(--dark);
+}
+
+.hero-typewriter {
+  min-height: 3em;
+  /* Reserve space for 3 lines */
+  display: block;
+}
+
+.type-line-wrapper {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.strikethrough {
+  position: absolute;
+  left: -2%;
+  bottom: 30%;
+  height: 0.15em;
+  background-color: red;
+  width: 0%;
+  /* Animated by GSAP */
+  transform-origin: left center;
+  transform: rotate(-2deg);
+  z-index: 10;
+  border-radius: 3px;
+}
+
+.type-cursor {
+  display: inline-block;
+  opacity: 1;
+  color: var(--dark);
+  margin-left: 5px;
+  font-weight: 400;
 }
 
 .hero-subtitle {
@@ -348,9 +498,15 @@ header.main-header.header-visible {
 .transition-divider {
   display: block;
   width: 100%;
+  aspect-ratio: 1440 / 500;
   position: relative;
-  z-index: 16;
-  margin-bottom: -50px;
+  z-index: 14;
+  /* The next (white) section overlaps the divider's bottom to hide the SVG's
+     straight bottom edge / shadow line. This MUST be a percentage, not a fixed
+     px value: the SVG scales with width, so a fixed -50px eats into the lowest
+     hexagon tooth at narrower widths. As a % of width it stays proportional and
+     never covers the teeth. (At ~1440px design width, -3.5% ≈ the old -50px.) */
+  margin-bottom: -3.5%;
   overflow: visible;
 
   /* clip-path allows shadow to extend freely above & to the sides,
@@ -371,34 +527,11 @@ header.main-header.header-visible {
 .scrolling-wrapper section {
   background: var(--white);
   position: relative;
-  z-index: 15; /* HIGHER than the SVG so the sharp white rectangle covers any straight shadow lines */
+  z-index: 15;
+  /* HIGHER than the SVG so the sharp white rectangle covers any straight shadow lines */
 }
 
-/* ============================================================ */
-/* RAIN ZONE — App, Cube & Combination                          */
-/* Canvas lives INSIDE here, clipped by overflow:hidden         */
-/* ============================================================ */
-.rain-zone {
-  position: relative;
-  overflow: hidden;
-  background: var(--white); /* Zone provides the white bg */
-}
 
-/* Sections inside the rain-zone must be transparent so the canvas shows through */
-.rain-zone section {
-  background: transparent !important;
-}
-
-/* The rain canvas itself */
-#rain-canvas-zone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0; /* Behind section content (z:15) but above zone's bg */
-}
 
 /* ============================================================ */
 /* MID-PAGE HEXAGON WINDOW SYSTEM                               */
@@ -409,10 +542,14 @@ header.main-header.header-visible {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1440 / 500;
   position: relative;
-  z-index: 8; /* Above orange-window (z=6), below white sections (z=15) */
-  margin-top: -1px; /* Pull into white section above to seal sub-pixel gaps */
-  margin-bottom: -4px; /* Seal the gap to the orange-window below */
+  z-index: 8;
+  /* Above orange-window (z=6), below white sections (z=15) */
+  margin-top: -1px;
+  /* Pull into white section above to seal sub-pixel gaps */
+  margin-bottom: -4px;
+  /* Seal the gap to the orange-window below */
 
   /* Clip top edge so shadow doesn't bleed into white section above */
   clip-path: inset(-30px -100px -300px -100px);
@@ -423,10 +560,13 @@ header.main-header.header-visible {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1440 / 500;
   position: relative;
   z-index: 8;
-  margin-top: -4px; /* Seal the gap to the orange-window above */
-  margin-bottom: -1px; /* Pull into white section below to seal sub-pixel gaps */
+  margin-top: -4px;
+  /* Seal the gap to the orange-window above */
+  margin-bottom: -1px;
+  /* Pull into white section below to seal sub-pixel gaps */
 
   /* Clip bottom edge so shadow doesn't bleed into white section below */
   clip-path: inset(-300px -100px 0px -100px);
@@ -441,8 +581,10 @@ header.main-header.header-visible {
   min-height: 100vh !important;
   padding: 80px 0 !important;
   position: relative;
-  z-index: 3 !important; /* BELOW mid-dividers (z-index:8) and white sections (z-index:15) */
+  z-index: 3 !important;
+  /* BELOW mid-dividers (z-index:8) and white sections (z-index:15) */
   text-align: center;
+  overflow: visible !important;
 }
 
 /* Normal flow container — GSAP will apply transform for parallax effect */
@@ -504,13 +646,13 @@ header.main-header.header-visible {
 
 /* Override form inputs for the orange window context */
 .orange-window .form-wrapper input {
-  background: rgba(255,255,255,0.9);
+  background: rgba(255, 255, 255, 0.9);
   border: 2px solid var(--dark);
   color: var(--dark);
 }
 
 .orange-window .form-wrapper input::placeholder {
-  color: rgba(0,0,0,0.45);
+  color: rgba(0, 0, 0, 0.45);
 }
 
 .orange-window .form-wrapper input:focus {
@@ -532,7 +674,105 @@ header.main-header.header-visible {
   color: var(--dark);
 }
 
+/* Floating Distractions (40-degree sheet) */
+.floating-words-container {
+  position: absolute;
+  top: -50vh;
+  bottom: -50vh;
+  left: -50vw;
+  right: -50vw;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
+.words-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 45px 90px;
+  width: 5000px;
+  height: 5000px;
+  flex-shrink: 0;
+  transform: rotate(-40deg);
+}
+
+.floating-word {
+  position: relative;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--dark);
+  opacity: 0.12;
+  white-space: nowrap;
+}
+
+/* Strikethrough pseudo-element */
+.floating-word::after {
+  content: '';
+  position: absolute;
+  left: -5%;
+  top: 50%;
+  height: 6px;
+  background-color: var(--dark);
+  transform-origin: left center;
+  transform: translateY(-50%);
+  width: 0%;
+  border-radius: 3px;
+  animation: strike-out 8s infinite ease-in-out;
+}
+
+/* Randomize animation delays using nth-child */
+.floating-word:nth-child(1n)::after {
+  animation-delay: 0s;
+}
+
+.floating-word:nth-child(2n)::after {
+  animation-delay: 2.5s;
+}
+
+.floating-word:nth-child(3n)::after {
+  animation-delay: 5s;
+}
+
+.floating-word:nth-child(4n)::after {
+  animation-delay: 1.5s;
+}
+
+.floating-word:nth-child(5n)::after {
+  animation-delay: 6s;
+}
+
+.floating-word:nth-child(7n)::after {
+  animation-delay: 3.5s;
+}
+
+.floating-word:nth-child(11n)::after {
+  animation-delay: 7s;
+}
+
+@keyframes strike-out {
+
+  0% {
+    width: 0%;
+    opacity: 1;
+  }
+
+  8%,
+  90% {
+    width: 110%;
+    opacity: 1;
+  }
+
+  100% {
+    width: 110%;
+    opacity: 0;
+  }
+}
 
 
 /* Doodle Styling for Content Sections */
@@ -544,12 +784,13 @@ header.main-header.header-visible {
   margin-bottom: 40px;
   color: var(--white);
   /* Text shadow for 3D pseudo stroke effect */
-  text-shadow: 
+  text-shadow:
     -2px -2px 0 var(--dark),
-     2px -2px 0 var(--dark),
-    -2px  2px 0 var(--dark),
-     2px  2px 0 var(--dark),
-     4px  4px 0 var(--dark); /* Hand-drawn chunky drop shadow */
+    2px -2px 0 var(--dark),
+    -2px 2px 0 var(--dark),
+    2px 2px 0 var(--dark),
+    4px 4px 0 var(--dark);
+  /* Hand-drawn chunky drop shadow */
 }
 
 .doodle-point {
@@ -578,38 +819,193 @@ header.main-header.header-visible {
 /* Layout Modules */
 .split-section {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr minmax(300px, 1fr);
+  /* start, not center: when one column (usually the image) is taller than the
+     other, centering pushes the shorter column's content down, opening up a
+     much bigger gap under its heading than the other section gets. Aligning
+     to the top keeps both sections' heading-to-content gap consistent. */
+  align-items: start;
+  gap: 80px;
+}
+
+/* Grid items default to `min-width: auto`, which sizes them by their content's
+   natural minimum width. With a hard minmax() floor on the image column, that
+   default let the text column refuse to shrink enough, forcing the whole grid
+   (and the image with it) to overflow past the right edge of the viewport at
+   some widths. min-width: 0 lets the text wrap and actually give up space. */
+.split-section > * {
+  min-width: 0;
+}
+
+#cube,
+#app {
+  background-color: var(--white);
+  padding: 40px 0;
+}
+
+#cube .container,
+#app .container {
+  max-width: 1200px;
+  width: 92%;
+  margin: 0 auto;
+}
+
+#cube .split-section {
+  grid-template-columns: 1.1fr minmax(300px, 1fr);
+  gap: 16px;
+}
+
+.split-section .text-content {
+  /* Box styling completely removed */
+}
+
+.split-section .image-content {
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 100px;
+}
+
+.image-container-vertical {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.image-container-vertical .image-content {
+  position: relative;
+  z-index: 2;
+  /* Sits on top of the text */
+  margin-top: 0;
+}
+
+.vertical-text {
+  position: absolute;
+  left: 85%;
+  /* overlaps slightly behind the right side of the Cube image */
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  /* sits behind image */
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  font-size: clamp(6.5rem, 15vw, 11.5rem);
+  font-weight: 900;
+  color: var(--primary);
+  /* Corporate Orange */
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.mobile-only-title {
+  display: none;
+}
+
+.cube-title {
+  font-size: 2.5rem;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+  line-height: 0.95;
+  margin-bottom: 24px;
+  white-space: nowrap;
 }
 
 .split-section.reverse {
   direction: rtl;
 }
 
-.split-section.reverse > * {
+.split-section.reverse>* {
   direction: ltr;
 }
 
-.feature-list {
-  list-style: none;
+.feature-blocks {
   margin-top: 40px;
 }
 
-.feature-list li {
+.section-divider-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background-color: transparent;
+  margin-bottom: 80px;
   position: relative;
-  padding-left: 24px;
-  margin-bottom: 16px;
-  font-size: 1.05rem;
-  color: var(--gray);
+  z-index: 15;
 }
 
-.feature-list li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  top: 0;
+.section-divider-hex {
+  display: block;
+  width: 120px;
+  height: 100px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100' fill='none' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M 90.38 42.00 A 16 16 0 0 1 90.38 58.00 L 77.12 80.97 A 16 16 0 0 1 63.26 88.97 L 36.74 88.97 A 16 16 0 0 1 22.88 80.97 L 9.62 58.00 A 16 16 0 0 1 9.62 42.00 L 22.88 19.03 A 16 16 0 0 1 36.74 11.03 L 63.26 11.03 A 16 16 0 0 1 77.12 19.03 Z' stroke='%23111111'%3E%3C/path%3E%3Ccircle cx='74' cy='50' r='9' fill='%23ff6b00' stroke='none'%3E%3C/circle%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.section-divider-title {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 900;
   color: var(--primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.feature-block {
+  margin-left: clamp(56px, 8vw, 120px);
+  margin-bottom: 32px;
+  position: relative;
+  min-height: 120px;
+}
+
+.feature-block:last-child {
+  margin-bottom: 0;
+}
+
+.feature-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.feature-num {
+  position: absolute;
+  right: 100%;
+  margin-right: clamp(10px, 2vw, 20px);
+  top: clamp(-14px, -2.8vw, -25px);
+  width: clamp(56px, 8vw, 100px);
+  text-align: right;
+  font-size: clamp(3.5rem, 1.5rem + 8vw, 8.96rem);
+  font-weight: 900;
+  color: var(--primary);
+  font-family: inherit;
+  line-height: 1;
+  z-index: -1;
+}
+
+.feature-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #555555;
+  letter-spacing: -0.01em;
+}
+
+.feature-desc {
+  font-size: 1.05rem;
+  color: var(--dark);
+  line-height: 1.6;
+  margin-left: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: 0;
 }
 
 /* Video Placeholder */
@@ -736,6 +1132,7 @@ input {
   outline: none;
   transition: border-color 0.3s;
   color: var(--dark);
+  text-align: center;
 }
 
 input::placeholder {
@@ -784,7 +1181,8 @@ input:focus {
   position: relative;
 }
 
-.faq-icon::before, .faq-icon::after {
+.faq-icon::before,
+.faq-icon::after {
   content: '';
   position: absolute;
   background: var(--dark);
@@ -825,6 +1223,7 @@ input:focus {
 /* Footer */
 footer {
   padding: 100px 0 60px;
+  background: var(--light-gray);
 }
 
 .footer-grid {
@@ -854,6 +1253,14 @@ footer {
   font-size: 0.95rem;
 }
 
+.footer-col-legal h4 {
+  color: #555555;
+}
+
+.footer-col-legal .footer-links a {
+  color: #555555;
+}
+
 .footer-bottom {
   display: flex;
   justify-content: space-between;
@@ -872,7 +1279,8 @@ footer {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: var(--dark); /* Black background */
+  background-color: var(--dark);
+  /* Black background */
   z-index: 9999;
   display: flex;
   flex-direction: column;
@@ -890,7 +1298,8 @@ footer {
 .cube-interface {
   position: relative;
   width: 450px;
-  height: 450px; /* Big cube */
+  height: 450px;
+  /* Big cube */
   transition: transform 2s cubic-bezier(0.85, 0, 0.15, 1);
 }
 
@@ -906,7 +1315,7 @@ footer {
   transform: translate(-50%, -50%);
   width: 90px;
   height: 90px;
-  background-color: #ffffff;
+  background-color: var(--white);
   border-radius: 50%;
   transition: background-color 0.4s ease;
 }
@@ -920,7 +1329,7 @@ footer {
   position: absolute;
   width: 90px;
   height: 90px;
-  background-color: #ffffff;
+  background-color: var(--white);
   border-radius: 50%;
   opacity: 0;
   transition: opacity 0.3s ease, background-color 0.3s ease;
@@ -928,12 +1337,42 @@ footer {
 
 /* Positioning in a hexagon around center */
 /* Radius ~ 150px */
-.dot-30  { top: calc(50% - 130px); left: calc(50% + 75px); transform: translate(-50%, -50%); }
-.dot-90  { top: 50%; left: calc(50% + 150px); transform: translate(-50%, -50%); } /* Orange dot */
-.dot-150 { top: calc(50% + 130px); left: calc(50% + 75px); transform: translate(-50%, -50%); }
-.dot-210 { top: calc(50% + 130px); left: calc(50% - 75px); transform: translate(-50%, -50%); }
-.dot-270 { top: 50%; left: calc(50% - 150px); transform: translate(-50%, -50%); }
-.dot-330 { top: calc(50% - 130px); left: calc(50% - 75px); transform: translate(-50%, -50%); }
+.dot-30 {
+  top: calc(50% - 130px);
+  left: calc(50% + 75px);
+  transform: translate(-50%, -50%);
+}
+
+.dot-90 {
+  top: 50%;
+  left: calc(50% + 150px);
+  transform: translate(-50%, -50%);
+}
+
+/* Orange dot */
+.dot-150 {
+  top: calc(50% + 130px);
+  left: calc(50% + 75px);
+  transform: translate(-50%, -50%);
+}
+
+.dot-210 {
+  top: calc(50% + 130px);
+  left: calc(50% - 75px);
+  transform: translate(-50%, -50%);
+}
+
+.dot-270 {
+  top: 50%;
+  left: calc(50% - 150px);
+  transform: translate(-50%, -50%);
+}
+
+.dot-330 {
+  top: calc(50% - 130px);
+  left: calc(50% - 75px);
+  transform: translate(-50%, -50%);
+}
 
 .peripheral-dot.active {
   opacity: 1;
@@ -941,7 +1380,8 @@ footer {
 
 .peripheral-dot.active-orange {
   opacity: 1;
-  background-color: var(--primary); /* Orange */
+  background-color: var(--primary);
+  /* Orange */
 }
 
 .loading-text {
@@ -966,7 +1406,8 @@ footer {
 /* Clean white foreground sections */
 .section-padding {
   padding: 120px 0;
-  border-bottom: none; /* Removed section borders */
+  border-bottom: none;
+  /* Removed section borders */
 }
 
 .section-padding:last-of-type {
@@ -978,7 +1419,8 @@ footer {
   color: var(--dark);
 }
 
-.combination-section .lead, .combination-section h2 {
+.combination-section .lead,
+.combination-section h2 {
   color: var(--dark);
 }
 
@@ -988,8 +1430,22 @@ footer {
   box-shadow: none;
 }
 
+#cube .image-content img {
+  filter: drop-shadow(12px 0px 8px rgba(0, 0, 0, 0.18));
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Push the Cube GIF down within its row instead of sitting vertically
+   centered against the (usually taller) text column next to it. */
+.image-container-vertical {
+  align-self: end;
+}
+
 /* Typography Polish */
-h1, h2 {
+h1,
+h2 {
   font-weight: 600;
 }
 
@@ -997,27 +1453,130 @@ h1, h2 {
   color: var(--primary);
 }
 
+/* Language Switcher */
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--dark);
+}
+
+.lang-switch a {
+  color: var(--gray);
+  transition: color 0.3s ease;
+}
+
+.lang-switch a:hover {
+  color: var(--dark);
+  opacity: 1;
+}
+
+.lang-switch a.lang-active {
+  color: var(--dark);
+  pointer-events: none;
+}
+
+.lang-sep {
+  color: var(--dark);
+  opacity: 0.5;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  /* The header pill's rounded ends are a true semicircle (border-radius 60px
+     clamps to half the pill's own height, ~41px). Once only the logo and the
+     hamburger sit in the row, inset them by that same amount so their centers
+     land on the semicircle's center instead of hugging the flat edge. */
+  .nav-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 41px;
+  }
+
   .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    background: var(--white);
+    border: 2px solid var(--dark);
+    border-radius: 24px;
+    box-shadow: 4px 4px 0 var(--dark);
+    padding: 24px;
+  }
+
+  .nav-links.mobile-open {
+    display: flex;
+  }
+
+  .nav-links .nav-item {
+    text-align: center;
+  }
+
+  .nav-links .btn-sketchy {
+    text-align: center;
+  }
+
+  .nav-links .lang-switch {
+    justify-content: center;
+  }
+
+  /* No mobile-specific margin overrides here anymore — the dividers now keep a
+     locked aspect-ratio at every width, so the desktop margins already line up
+     correctly and don't need a breakpoint-specific adjustment (that used to
+     cause a visible jump/reveal right at the 768px breakpoint). */
+
+  .split-section {
+    grid-template-columns: 1fr;
+    gap: 60px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  #cube .split-section {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .split-section .text-content {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .split-section .image-content {
+    padding: 0;
+  }
+
+  .image-container-vertical {
+    min-height: auto;
+  }
+
+  .vertical-text {
     display: none;
   }
 
-  /* On mobile the SVG gets scaled wider, so the hex teeth extend further down.
-     A larger negative margin pulls the white content up to meet them. */
-  .transition-divider {
-    margin-bottom: -20px;
+  .mobile-only-title {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--primary);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
   }
 
-  .mid-divider-open {
-    margin-bottom: -2px;
-  }
-
-  .mid-divider-close {
-    margin-top: -2px;
-  }
-  
-  .split-section, .about-grid {
+  .about-grid {
     grid-template-columns: 1fr;
     gap: 60px;
   }
@@ -1025,7 +1584,7 @@ h1, h2 {
   .split-section.reverse {
     direction: ltr;
   }
-  
+
   .hero-images {
     flex-direction: column;
     align-items: center;
@@ -1044,10 +1603,147 @@ h1, h2 {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  
+
   .footer-bottom {
     flex-direction: column;
     gap: 10px;
     align-items: center;
+  }
+
+  /* Cube section mobile overrides */
+  .cube-title {
+    white-space: normal;
+    font-size: 2rem;
+  }
+
+  .mobile-only-title {
+    font-size: 3rem;
+  }
+
+  /* Cap the image at a size close to what it already was in the 2-column
+     desktop layout, so it doesn't suddenly balloon to the full container
+     width the moment the layout stacks to a single column. */
+  #cube .image-container-vertical img {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  #app .image-content img {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  #cube .container,
+  #app .container {
+    width: 95%;
+  }
+
+  .section-divider-hex {
+    width: 90px;
+    height: 75px;
+  }
+}
+
+/* ============================================================ */
+/* Legal pages (Impressum / Datenschutz)                        */
+/* ============================================================ */
+
+/* Header is normally hidden until scroll; keep it always visible here */
+.legal-page header.main-header {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.legal-section {
+  padding: 160px 0 100px;
+}
+
+.legal-content {
+  background: var(--white);
+  border: 2px solid var(--dark);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--dark);
+  padding: 48px 56px;
+  max-width: 820px;
+}
+
+.legal-content h1 {
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  margin-bottom: 32px;
+}
+
+.legal-content h2 {
+  font-size: 1.5rem;
+  margin-top: 40px;
+  margin-bottom: 12px;
+}
+
+.legal-content h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 30px;
+  margin-bottom: 8px;
+}
+
+.legal-content p {
+  color: var(--dark);
+  margin-bottom: 14px;
+}
+
+.legal-content a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.legal-content ul {
+  margin: 8px 0 14px 22px;
+}
+
+.legal-content li {
+  margin-bottom: 6px;
+}
+
+.legal-content .legal-note {
+  margin-top: 36px;
+  font-size: 0.9rem;
+  color: var(--gray);
+}
+
+@media (max-width: 600px) {
+  .legal-section {
+    padding: 130px 0 60px;
+  }
+
+  .legal-content {
+    padding: 32px 24px;
+    box-shadow: 4px 4px 0 var(--dark);
+  }
+}
+
+/* ============================================================ */
+/* Explainer video (System Intro section)                       */
+/* ============================================================ */
+
+.explainer-video {
+  max-width: 360px;
+  margin: 40px auto 0;
+}
+
+.explainer-video video {
+  width: 100%;
+  aspect-ratio: 1536 / 2752;
+  display: block;
+  object-fit: contain;
+  background: var(--dark);
+  border: 2px solid var(--dark);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--dark);
+}
+
+@media (max-width: 600px) {
+  .explainer-video {
+    max-width: 300px;
   }
 }

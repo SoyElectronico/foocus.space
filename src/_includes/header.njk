@@ -1,14 +1,29 @@
 <header class="main-header">
     <div class="container nav-container">
         <a href="/" class="logo">
-            <svg class="nav-hex-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><circle cx="12" cy="12" r="3" fill="var(--primary)" stroke="none"></circle></svg>
-            Foocus
-        </a>
-        <nav class="nav-links">
-            <a href="/#system" class="nav-item">System</a>
-            <a href="/#about" class="nav-item">About Us</a>
-            <a href="/#faq" class="nav-item">FAQ</a>
-            <a href="/#signup" class="btn btn-sketchy">SIGN UP</a>
+            <svg class="nav-hex-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M 90.38 42.00 A 16 16 0 0 1 90.38 58.00 L 77.12 80.97 A 16 16 0 0 1 63.26 88.97 L 36.74 88.97 A 16 16 0 0 1 22.88 80.97 L 9.62 58.00 A 16 16 0 0 1 9.62 42.00 L 22.88 19.03 A 16 16 0 0 1 36.74 11.03 L 63.26 11.03 A 16 16 0 0 1 77.12 19.03 Z"></path><circle cx="74" cy="50" r="9" fill="var(--primary)" stroke="none"></circle></svg>
+            Foocus</a>
+        {% set isDe = page.url.startsWith('/de') %}
+        {% set isHome = page.url == '/de/' or page.url == '/en/' %}
+        {% set prefix = '' if isHome else ('/de/' if isDe else '/en/') %}
+        <nav class="nav-links" id="mobile-nav-links">
+            <a href="{{ prefix }}#system" class="nav-item">System</a>
+            <a href="{{ prefix }}#about" class="nav-item">{% if isDe %}Über uns{% else %}About Us{% endif %}</a>
+            <a href="{{ prefix }}#faq" class="nav-item">FAQ</a>
+
+            <a href="{{ prefix }}#signup" class="btn btn-sketchy">{% if isDe %}Anmelden{% else %}SIGN UP{% endif %}</a>
+
+            <div class="lang-switch">
+                <a href="/de/" class="{% if isDe %}lang-active{% endif %}">DE</a>
+                <span class="lang-sep">|</span>
+                <a href="/en/" class="{% if not isDe %}lang-active{% endif %}">EN</a>
+            </div>
         </nav>
+
+        <button class="nav-toggle" type="button" aria-label="{% if isDe %}Menü öffnen{% else %}Open menu{% endif %}" aria-expanded="false" aria-controls="mobile-nav-links">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
     </div>
 </header>

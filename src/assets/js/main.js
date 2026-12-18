@@ -1,10 +1,110 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Hero typewriter text — language-aware (base.njk sets <html lang="de|en">)
+  const isDe = document.documentElement.lang === 'de';
+  const HERO_LINE_1 = isDe ? 'Prokrastination' : 'Procrastination';
+  const HERO_LINE_2 = isDe ? 'Digitale Ablenkung' : 'Digital Distraction';
+  const HERO_LINE_3 = 'Foocus';
+
+  // -1. Match hero typewriter line widths on mobile.
+  // "Foocus" is much shorter than "Procrastination" / "Digital Distraction",
+  // so on narrow screens it visually shrinks to a tiny fraction of the block
+  // width. Scale each line's font-size (relative to line-1's) so all three
+  // lines render at roughly the same on-screen width.
+  // Re-run on resize (debounced): otherwise a line scaled down while the
+  // window was narrow stays stuck at that size once the window widens again.
+  function matchHeroLineWidths() {
+      const line2 = document.querySelector('.line-2');
+      const line3 = document.querySelector('.line-3');
+      if (!line2 || !line3) return;
+
+      if (window.innerWidth > 768) {
+          // Back to the default fluid clamp() size from CSS.
+          line2.style.fontSize = '';
+          line3.style.fontSize = '';
+          return;
+      }
+
+      const line1 = document.querySelector('.line-1');
+      if (!line1) return;
+
+      const baseStyle = getComputedStyle(line1);
+      const baseFontSize = parseFloat(baseStyle.fontSize);
+      const letterSpacing = parseFloat(baseStyle.letterSpacing) || 0;
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = `${baseStyle.fontWeight} ${baseFontSize}px ${baseStyle.fontFamily}`;
+
+      function measure(text) {
+          return ctx.measureText(text).width + letterSpacing * (text.length - 1);
+      }
+
+      const targetWidth = measure(HERO_LINE_1.toUpperCase());
+      const scale2 = targetWidth / measure(HERO_LINE_2.toUpperCase());
+      const scale3 = targetWidth / measure(HERO_LINE_3.toUpperCase());
+
+      line2.style.fontSize = (baseFontSize * scale2) + 'px';
+      line3.style.fontSize = (baseFontSize * scale3) + 'px';
+  }
+
+  matchHeroLineWidths();
+  let heroLineResizeTimeout;
+  window.addEventListener('resize', () => {
+      clearTimeout(heroLineResizeTimeout);
+      heroLineResizeTimeout = setTimeout(matchHeroLineWidths, 150);
+  });
+
   // 0. Preloader Sequence
   const preloader = document.getElementById('preloader');
   if (preloader) {
+      function runHeroAnimation() {
+          if (typeof gsap === 'undefined') return;
+          
+          const tl = gsap.timeline({ delay: 0.5 });
+          
+          // Blinking cursors setup
+          gsap.to('.type-cursor', { opacity: 0, ease: "power2.inOut", repeat: -1, yoyo: true, duration: 0.4 });
+    
+          tl.to('.line-1', { duration: 1.2, text: HERO_LINE_1, ease: "none" })
+            .to('.strike-1', { 
+                width: "104%", 
+                duration: 0.4, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    const c1 = document.querySelector('.cursor-1');
+                    const c2 = document.querySelector('.cursor-2');
+                    if (c1) c1.style.display = 'none';
+                    if (c2) c2.style.display = 'inline-block';
+                }
+            }, "+=0.2")
+            .to('.line-2', { duration: 1.5, text: HERO_LINE_2, ease: "none" })
+            .to('.strike-2', { 
+                width: "104%", 
+                duration: 0.5, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    const c2 = document.querySelector('.cursor-2');
+                    const c3 = document.querySelector('.cursor-3');
+                    if (c2) c2.style.display = 'none';
+                    if (c3) c3.style.display = 'inline-block';
+                }
+            }, "+=0.2")
+            .to('.line-3', { 
+                duration: 0.8, 
+                text: HERO_LINE_3,
+                ease: "none",
+                onComplete: () => {
+                    const c3 = document.querySelector('.cursor-3');
+                    if (c3) c3.style.display = 'none';
+                }
+            })
+            .to('.hero-subtitle', { opacity: 1, duration: 1, ease: "power2.out" }, "+=0.3");
+      }
+
       // Check if we've already shown the preloader in this session (this tab)
       if (sessionStorage.getItem('foocus_preloader_seen')) {
           preloader.style.display = 'none';
+          runHeroAnimation();
       } else {
           sessionStorage.setItem('foocus_preloader_seen', 'true');
           
@@ -54,9 +154,53 @@ document.addEventListener('DOMContentLoaded', () => {
           // Clean up
           preloader.style.display = 'none';
           document.body.style.overflow = originalOverflow;
+          
+          // Start the Hero typing animation once preloader finishes
+          runHeroAnimation();
       }
       
       runPreloader();
+      }
+  } else {
+      // Fallback if no preloader element exists
+      if (typeof gsap !== 'undefined') {
+          // Setup similar GSAP timeline
+          const tl = gsap.timeline({ delay: 0.5 });
+          gsap.to('.type-cursor', { opacity: 0, ease: "power2.inOut", repeat: -1, yoyo: true, duration: 0.4 });
+          tl.to('.line-1', { duration: 1.2, text: HERO_LINE_1, ease: "none" })
+            .to('.strike-1', { 
+                width: "104%", 
+                duration: 0.4, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    const c1 = document.querySelector('.cursor-1');
+                    const c2 = document.querySelector('.cursor-2');
+                    if (c1) c1.style.display = 'none';
+                    if (c2) c2.style.display = 'inline-block';
+                }
+            }, "+=0.2")
+            .to('.line-2', { duration: 1.5, text: HERO_LINE_2, ease: "none" })
+            .to('.strike-2', { 
+                width: "104%", 
+                duration: 0.5, 
+                ease: "power2.inOut",
+                onComplete: () => {
+                    const c2 = document.querySelector('.cursor-2');
+                    const c3 = document.querySelector('.cursor-3');
+                    if (c2) c2.style.display = 'none';
+                    if (c3) c3.style.display = 'inline-block';
+                }
+            }, "+=0.2")
+            .to('.line-3', { 
+                duration: 0.8, 
+                text: HERO_LINE_3,
+                ease: "none",
+                onComplete: () => {
+                    const c3 = document.querySelector('.cursor-3');
+                    if (c3) c3.style.display = 'none';
+                }
+            })
+            .to('.hero-subtitle', { opacity: 1, duration: 1, ease: "power2.out" }, "+=0.3");
       }
   }
 
@@ -97,24 +241,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       // Multi-layered Parallax for Hero Background
-      gsap.to('.doodle-1', {
-          yPercent: -120,
-          rotation: 15,
-          force3D: true,
-          scrollTrigger: { start: 0, end: "bottom top", scrub: 0.5 }
-      });
-      gsap.to('.doodle-2', {
-          yPercent: -200,
-          rotation: -10,
-          force3D: true,
-          scrollTrigger: { start: 0, end: "bottom top", scrub: 0.8 }
-      });
-      gsap.to('.doodle-3', {
-          yPercent: -150,
-          rotation: 30,
-          force3D: true,
-          scrollTrigger: { start: 0, end: "bottom top", scrub: 1 }
-      });
       gsap.to('.hero-blob', {
           yPercent: -50,
           force3D: true,
@@ -129,137 +255,104 @@ document.addEventListener('DOMContentLoaded', () => {
       const ow = document.querySelector('.orange-window');
       if (ow) {
           const owContainer = ow.querySelector('.container');
-          // Direct scroll listener — cannot "stop" unlike GSAP scrub.
-          // Formula: transform = -rect.top * 0.8 → net 0.2x apparent scroll speed always.
-          const owUpdate = () => {
-              const rect = ow.getBoundingClientRect();
-              owContainer.style.transform = `translateY(${-rect.top * 0.6}px)`; // 0.4x apparent speed
-          };
-          window.addEventListener('scroll', owUpdate, { passive: true });
-          owUpdate(); // Run once on load
+          gsap.fromTo(owContainer, 
+              { yPercent: -60 },
+              {
+                  yPercent: 60,
+                  ease: "none",
+                  scrollTrigger: {
+                      trigger: ow,
+                      start: "top bottom",
+                      end: "bottom top",
+                      scrub: true // No inertia, direct scroll lock
+                  }
+              }
+          );
       }
   }
 
-  // 4. Diagonal Rain Effect — contained inside .rain-zone
-  // Canvas is absolutely positioned INSIDE the wrapper → overflow:hidden clips it to those sections.
-  // Sections inside rain-zone are transparent, canvas is at z-index:0, section content at z-index:15.
-  (function initRain() {
-      const rainZone = document.querySelector('.rain-zone');
-      if (!rainZone) return;
 
-      const canvas = document.createElement('canvas');
-      canvas.id = 'rain-canvas-zone';
-      // CSS handles position:absolute, top/left/size, z-index, pointer-events
-      rainZone.insertBefore(canvas, rainZone.firstChild);
 
-      const ctx = canvas.getContext('2d');
+  // 4b. Mobile Nav Toggle (hamburger menu)
+  const navToggle = document.querySelector('.nav-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  if (navToggle && navLinks) {
+      navToggle.addEventListener('click', () => {
+          const isOpen = navLinks.classList.toggle('mobile-open');
+          navToggle.classList.toggle('active', isOpen);
+          navToggle.setAttribute('aria-expanded', String(isOpen));
+      });
 
-      function resize() {
-          canvas.width  = rainZone.offsetWidth;
-          canvas.height = rainZone.offsetHeight;
-      }
-      resize();
-      window.addEventListener('resize', () => { resize(); });
-
-      // 30° slant from vertical → top-left ➜ bottom-right
-      const ANGLE = Math.PI / 6;
-      const SIN_A = Math.sin(ANGLE); // ≈ 0.500
-      const COS_A = Math.cos(ANGLE); // ≈ 0.866
-
-      // 1–1.4 cm at 96 dpi → radius 19–27 px
-      const MIN_R = 19;
-      const MAX_R = 27;
-      const COUNT = 24;
-
-      function newDot(scatter) {
-          const r    = MIN_R + Math.random() * (MAX_R - MIN_R);
-          const norm = (r - MIN_R) / (MAX_R - MIN_R); // 0=tiny,1=big
-          const speed = (0.6 + norm * 1.2) * 2;              // tiny:1.2px/f, big:3.6px/f
-
-          // 1 in 6 dots is orange, rest solid white
-          const isOrange  = Math.random() < (1 / 6);
-          const fillColor   = isOrange ? '#ed6f07' : '#ffffff';
-          const strokeColor = '#000000';
-
-          const W = canvas.width;
-          const H = canvas.height;
-          let x, y;
-
-          if (scatter) {
-              // Spread fully across the zone at start so it feels "already raining"
-              x = Math.random() * (W + 200) - 100;
-              y = Math.random() * (H + 200) - 100;
-          } else {
-              if (Math.random() < 0.55) {
-                  x = -r + Math.random() * (W + r * 2);
-                  y = -r;
-              } else {
-                  x = -r;
-                  y = -r + Math.random() * H * 0.7;
-              }
-          }
-
-          return { x, y, r, dx: SIN_A * speed, dy: COS_A * speed, fillColor, strokeColor };
-      }
-
-      const dots = Array.from({ length: COUNT }, () => newDot(true));
-
-      function tick() {
-          const W = canvas.width;
-          const H = canvas.height;
-          ctx.clearRect(0, 0, W, H);
-
-          for (let i = 0; i < dots.length; i++) {
-              const d = dots[i];
-              d.x += d.dx;
-              d.y += d.dy;
-
-              if (d.x - d.r > W || d.y - d.r > H) {
-                  dots[i] = newDot(false);
-                  continue;
-              }
-
-              // 1. Draw Neobrutalist Shadow (top-left)
-              const sOff = 7;
-              ctx.beginPath();
-              // Shadow is slightly larger for a "thicker" feel (d.r + 1)
-              ctx.arc(d.x - sOff, d.y - sOff, d.r + 1, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(30,30,30,0.5)'; // 50% opacity shadow
-              ctx.fill();
-
-              // 2. Draw Dot Circle
-              ctx.beginPath();
-              ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-              ctx.fillStyle   = d.fillColor;
-              ctx.fill();
-              ctx.strokeStyle = '#000000';
-              ctx.lineWidth   = 2;
-              ctx.stroke();
-          }
-
-          requestAnimationFrame(tick);
-      }
-
-      tick();
-  })();
+      // Close the menu after tapping a link inside it
+      navLinks.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+              navLinks.classList.remove('mobile-open');
+              navToggle.classList.remove('active');
+              navToggle.setAttribute('aria-expanded', 'false');
+          });
+      });
+  }
 
   // 5. Sticky Header Entrance Logic
   // Header starts off-screen (see CSS transform: -160px).
   // It slides in once we scroll past a threshold.
   const header = document.querySelector('.main-header');
   if (header) {
+      let lastScrollY = window.scrollY;
+
       const checkScroll = () => {
-          if (window.scrollY > 800) {
-              header.classList.add('header-visible');
-          } else {
+          const currentScrollY = window.scrollY;
+          const isMobile = window.innerWidth <= 768;
+
+          if (currentScrollY <= 800) {
               header.classList.remove('header-visible');
+          } else if (isMobile && !navLinks.classList.contains('mobile-open')) {
+              // On mobile the pill header eats a lot of screen space, so hide
+              // it while scrolling down and only bring it back when the user
+              // scrolls up (even slightly) — nav stays reachable without
+              // permanently taking up room. Never hide it while the hamburger
+              // menu itself is open.
+              if (currentScrollY > lastScrollY) {
+                  header.classList.remove('header-visible');
+              } else {
+                  header.classList.add('header-visible');
+              }
+          } else {
+              header.classList.add('header-visible');
           }
+
+          lastScrollY = currentScrollY;
       };
-      
+
       // Run once on load
       checkScroll();
       // And on scroll
       window.addEventListener('scroll', checkScroll);
   }
+
+  // 6. Smooth Scroll for Internal Links
+  document.querySelectorAll('a[href^="#"], a[href^="/#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+          const href = this.getAttribute('href');
+          const targetId = href.includes('#') ? '#' + href.split('#')[1] : null;
+
+          if (targetId) {
+              const targetElement = document.querySelector(targetId);
+              if (targetElement) {
+                  e.preventDefault();
+                  
+                  // Use GSAP for a "slidie" custom duration
+                  gsap.to(window, {
+                      duration: 1.5,
+                      scrollTo: {
+                          y: targetElement,
+                          offsetY: 80 // Adjust for sticky header if needed
+                      },
+                      ease: "power4.inOut"
+                  });
+              }
+          }
+      });
+  });
 
 });

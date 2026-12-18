@@ -1,29 +1,40 @@
+{% set isDe = page.url.startsWith('/de') %}
+{% set home = '/de/' if isDe else '/en/' %}
 <footer>
     <div class="container">
         <div class="footer-grid">
             <div class="footer-col">
-                <a href="/" class="logo" style="color: var(--dark); font-weight: 600;">Foocus<span class="text-primary">.space</span></a>
-                <p style="margin-top: 15px; font-size: 0.95rem;">Building the ultimate system <br>for distraction-free productivity.</p>
+                <a href="{{ home }}" class="logo" style="color: var(--dark); font-weight: 600; gap: 0;">Foocus<span class="text-primary">.space</span></a>
+                {% if isDe %}
+                <p style="margin-top: 15px; font-size: 0.95rem;">Wir bauen ein neues System <br>für ablenkungsfreie Produktivität.</p>
+                {% else %}
+                <p style="margin-top: 15px; font-size: 0.95rem;">Building a new system <br>for distraction-free productivity.</p>
+                {% endif %}
             </div>
             <div class="footer-col">
                 <h4>Navigation</h4>
                 <ul class="footer-links">
-                    <li><a href="/#system">The System</a></li>
-                    <li><a href="/#about">About Us</a></li>
-                    <li><a href="/#faq">FAQ</a></li>
+                    <li><a href="{{ home }}#system">{% if isDe %}Das System{% else %}The System{% endif %}</a></li>
+                    <li><a href="{{ home }}#about">{% if isDe %}Über uns{% else %}About Us{% endif %}</a></li>
+                    <li><a href="{{ home }}#faq">FAQ</a></li>
                 </ul>
             </div>
-            <div class="footer-col">
-                <h4>Legal</h4>
+            <div class="footer-col footer-col-legal">
+                <h4>{% if isDe %}Rechtliches{% else %}Legal{% endif %}</h4>
                 <ul class="footer-links">
-                    <li><a href="#">Imprint</a></li>
-                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="/de/impressum/">{% if isDe %}Impressum{% else %}Imprint{% endif %}</a></li>
+                    <li><a href="/de/datenschutz/">{% if isDe %}Datenschutz{% else %}Privacy Policy{% endif %}</a></li>
+                    <li><a href="{% if isDe %}/de/app-datenschutz/{% else %}/en/app-privacy/{% endif %}">{% if isDe %}Datenschutz (App){% else %}Privacy Policy (App){% endif %}</a></li>
                 </ul>
             </div>
         </div>
-        
+
         <div class="footer-bottom">
+            {% if isDe %}
+            <span>&copy; 2026 Foocus.space. Mit Leidenschaft in Deutschland gemacht.</span>
+            {% else %}
             <span>&copy; 2026 Foocus.space. Made with passion in Germany.</span>
+            {% endif %}
         </div>
     </div>
 </footer>
