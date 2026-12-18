@@ -11,10 +11,13 @@ module.exports = {
   },
   ogImage: "/assets/images/og-image.png",
 
-  // Brevo-Formular "Foocus Launch-Anmeldung" (Double Opt-in, Liste "Foocus Launch").
-  // Die Adresse ist oeffentlich (steht im HTML) und kein Geheimnis.
-  brevoFormAction:
-    "https://db56a5fa.sibforms.com/serve/MUIFAKrm4DSHGKwlrNmgAfbevPKPEbz8gVqzksP1LeT1y7-cFNBmqlIO8dV8wRgIl0H_BXOm6ZGcdjkaTYcUxEGQEuS1KFHYanf4ciWEehY--B_MwITo6o17E-I8riZH774F-8U4Qkfjlfinq0wXwXUpy08sCZdRXmQiARXyrcC457rJ6bdLm3t59n-L7U_Tk64RWO69o9Rr2-QWrg==",
+  // Brevo-Formulare mit Double Opt-in, beide fuellen die Liste "Foocus Launch".
+  // Je Sprache ein Formular, damit Bestaetigungsmail und Danke-Seite zur Sprache passen.
+  // Die Adressen sind oeffentlich (stehen im HTML) und kein Geheimnis.
+  brevoFormAction: {
+    de: "https://db56a5fa.sibforms.com/serve/MUIFAKrm4DSHGKwlrNmgAfbevPKPEbz8gVqzksP1LeT1y7-cFNBmqlIO8dV8wRgIl0H_BXOm6ZGcdjkaTYcUxEGQEuS1KFHYanf4ciWEehY--B_MwITo6o17E-I8riZH774F-8U4Qkfjlfinq0wXwXUpy08sCZdRXmQiARXyrcC457rJ6bdLm3t59n-L7U_Tk64RWO69o9Rr2-QWrg==",
+    en: "https://db56a5fa.sibforms.com/serve/MUIFABNsiVDlXHL_GRgiEqg-cZxCUbZ0ONGwc0EIwyv4zez5DeGeW75l4ASeyHRsxcOuEf0TCu25SeVTTH0ubkzpXUGERf6wKUlkxc6jBj5RqsxFL1aOjBPAqi1CCAgMR7IdGD_M5YbF4KBR7LPi44-5H1Yi2Rt5Ho3Fs-R-5O00fzmxgiYrA2QmQZc5wYhKZGrYs9dSOu17u82GgQ==",
+  },
 
   // Google Search Console — Bestaetigung per HTML-Tag (URL-Praefix-Property).
   // Hier NUR den Wert hinter content="..." eintragen, nicht das ganze Tag.

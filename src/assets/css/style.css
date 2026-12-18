@@ -1775,3 +1775,9 @@ h2 {
     max-width: 300px;
   }
 }
+/* Button inside a legal-style card (thank-you pages) */
+.legal-content a.btn {
+  color: var(--white);
+  text-decoration: none;
+  margin-top: 16px;
+}
