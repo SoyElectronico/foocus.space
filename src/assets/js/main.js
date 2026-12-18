@@ -293,6 +293,47 @@ document.addEventListener('DOMContentLoaded', () => {
       });
   }
 
+  // 4b. Launch sign-up (Brevo, double opt-in)
+  // Sends the form in the background so the visitor stays on the page and
+  // sees the "check your inbox" note. If the request itself fails (offline,
+  // blocked), fall back to a normal form post to Brevo.
+  const signupForm = document.getElementById('launch-signup');
+  if (signupForm && window.fetch) {
+      const message = signupForm.querySelector('.signup-message');
+      const button = signupForm.querySelector('button[type="submit"]');
+
+      const showMessage = (text, isError) => {
+          message.textContent = text;
+          message.classList.toggle('is-error', isError);
+          message.hidden = false;
+      };
+
+      signupForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          button.disabled = true;
+          message.hidden = true;
+
+          const action = signupForm.action;
+          const url = action + (action.includes('?') ? '&' : '?') + 'isAjax=1';
+
+          fetch(url, { method: 'POST', body: new FormData(signupForm) })
+              .then((response) => response.json())
+              .then((result) => {
+                  if (result && result.success) {
+                      showMessage(signupForm.dataset.success, false);
+                      signupForm.reset();
+                  } else {
+                      showMessage(signupForm.dataset.error, true);
+                  }
+                  button.disabled = false;
+              })
+              .catch(() => {
+                  button.disabled = false;
+                  signupForm.submit();
+              });
+      });
+  }
+
   // 5. Sticky Header Entrance Logic
   // Header starts off-screen (see CSS transform: -160px).
   // It slides in once we scroll past a threshold.

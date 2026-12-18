@@ -347,20 +347,29 @@ altUrl: /en/
             <h2 class="window-signup-title">Bleib auf dem Laufenden</h2>
             <p class="window-signup-sub">Wir bauen noch. Trag deine E-Mail ein, wenn du die neuesten Updates willst und Bescheid bekommen möchtest, sobald es fertig ist.</p>
             <div class="form-wrapper" style="max-width: 560px; margin: 0 auto;">
-                <form name="launch-signup" method="POST" data-netlify="true">
-                    <input type="hidden" name="form-name" value="launch-signup" />
+                {# Anmeldung ueber Brevo mit Double Opt-in. main.js sendet das Formular
+                   ohne Seitenwechsel; ohne JavaScript geht es direkt an Brevo. #}
+                <form id="launch-signup" class="signup-form" method="POST" action="{{ site.brevoFormAction }}"
+                      data-success="Fast geschafft. Wir haben dir eine E-Mail geschickt. Bitte bestätige deine Anmeldung über den Link darin."
+                      data-error="Das hat leider nicht geklappt. Bitte prüfe deine Angaben und versuch es noch einmal.">
                     <div class="form-row">
                         <div class="form-group">
-                            <input type="text" name="firstName" placeholder="Vorname" required>
+                            <input type="text" name="FIRSTNAME" placeholder="Vorname" autocomplete="given-name" maxlength="200" required>
                         </div>
                         <div class="form-group">
-                            <input type="text" name="lastName" placeholder="Nachname" required>
+                            <input type="text" name="LASTNAME" placeholder="Nachname" autocomplete="family-name" maxlength="200" required>
                         </div>
                     </div>
                     <div class="form-group">
-                        <input type="email" name="email" placeholder="Deine E-Mail Adresse" required>
+                        <input type="email" name="EMAIL" placeholder="Deine E-Mail Adresse" autocomplete="email" required>
                     </div>
+                    {# Honeypot gegen Spam-Bots: bleibt bei echten Besuchern leer #}
+                    <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
+                    <input type="hidden" name="locale" value="de">
+                    <input type="hidden" name="html_type" value="simple">
                     <button type="submit" class="btn">Auf dem Laufenden bleiben</button>
+                    <p class="signup-consent">Du bekommst gleich eine E-Mail, um deine Anmeldung zu bestätigen. Abmelden kannst du dich jederzeit. Mehr dazu im <a href="/de/datenschutz/">Datenschutz</a>.</p>
+                    <p class="signup-message" role="status" aria-live="polite" hidden></p>
                 </form>
             </div>
         </div>

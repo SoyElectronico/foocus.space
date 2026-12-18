@@ -674,6 +674,34 @@ header.main-header.header-visible {
   color: var(--dark);
 }
 
+.signup-consent {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--dark);
+  opacity: 0.75;
+}
+
+.signup-consent a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.signup-message {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 2px solid var(--dark);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--dark);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.signup-message[hidden] {
+  display: none;
+}
+
 /* Floating Distractions (40-degree sheet) */
 .floating-words-container {
   position: absolute;
